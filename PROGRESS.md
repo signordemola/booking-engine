@@ -2,6 +2,20 @@
 
 Newest first. Updated at the end of every session.
 
+## 2026-11-22
+
+- Milestone: roadmap stage 6 - Policies - done. Stage 7 - Follow-ups - not started. This session hunted time bugs.
+- Done today:
+  - Read `time.ts` and the slots folder. Wrote `findings.md` and `read-log.md`.
+  - Added 6 failing tests for 4 time bugs. The engine code is unchanged.
+- Tests: engine 294 passing, 6 failing (the new tests). Store and scenario tests did not run, because the engine tests failed first.
+- Learned (interview topics practised):
+  - `EST` is a fixed offset. `America/Toronto` is UTC−5 in winter and UTC−4 in summer.
+  - 24 elapsed hours and the same clock time tomorrow differ on the night the clocks change.
+  - A binary search over interval ends needs those ends in order. An end before its start hides an earlier booking.
+- Next step: decide which of the 4 bugs to fix. Stage 7 stays next after that.
+- Blockers / questions: the 6 new tests fail on purpose. Leave them unmerged until each bug is fixed or the test is dropped.
+
 ## 2026-11-17 (stage 6)
 
 - Milestone: roadmap stage 6 - Policies - done. Stage 7 - Follow-ups - next, after a reading break of 2 to 3 days.

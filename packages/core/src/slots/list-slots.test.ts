@@ -391,6 +391,61 @@ test("on the night the clocks go forward, the hour that does not exist is not of
   ).toEqual(["00:00", "01:00", "03:00", "04:00"]);
 });
 
+const sundayHours = (start: string, end: string): BusinessSettings => ({
+  ...hireStudio,
+  schedule: { ...hireStudio.schedule, minNoticeMinutes: 0 },
+  resources: hireStudio.resources.map((resource) => ({
+    ...resource,
+    hours: { ...resource.hours, sunday: [{ start, end }] },
+  })),
+});
+
+test("a closing time inside the skipped hour still leaves the hours that exist", () => {
+  const facts = { now: "2027-03-01T12:00:00Z", busy: [] };
+  const list = listFor(sundayHours("00:00", "02:30"), facts, {
+    date: "2027-03-14",
+    ...hire(2),
+  });
+
+  expect({
+    starts: list.slots.map((slot) => `${slot.localStart} ${slot.start}`),
+    reasons: list.reasons,
+  }).toEqual({
+    starts: ["00:00 2027-03-14T05:00:00Z"],
+    reasons: [],
+  });
+});
+
+test("an opening time inside the skipped hour moves to the next real time", () => {
+  const facts = { now: "2027-03-01T12:00:00Z", busy: [] };
+  const list = listFor(sundayHours("02:30", "06:00"), facts, {
+    date: "2027-03-14",
+    ...hire(2),
+  });
+
+  expect(list.slots.map((slot) => `${slot.localStart} ${slot.start}`)).toEqual([
+    "03:00 2027-03-14T07:00:00Z",
+    "04:00 2027-03-14T08:00:00Z",
+  ]);
+  expect(list.reasons).toEqual([]);
+});
+
+test("one day of notice is the same clock time after the clocks go back", () => {
+  const facts = { now: "2027-11-06T14:00:00Z", busy: [] };
+
+  expect(
+    localStartsOf(hireStudio, facts, { date: "2027-11-07", ...hire(2) })[0],
+  ).toBe("10:00");
+});
+
+test("one day of notice is the same clock time after the clocks go forward", () => {
+  const facts = { now: "2027-03-13T15:00:00Z", busy: [] };
+
+  expect(
+    localStartsOf(hireStudio, facts, { date: "2027-03-14", ...hire(2) })[0],
+  ).toBe("10:00");
+});
+
 test("on the night the clocks go back, the hour that happens twice is offered twice", () => {
   const facts = { now: "2027-10-20T12:00:00Z", busy: [] };
   const list = listFor(nightStudio, facts, { date: "2027-11-07", ...hire(2) });

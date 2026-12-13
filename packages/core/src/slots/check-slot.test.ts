@@ -163,6 +163,35 @@ test("a time is free when one stylist is busy and another is not", () => {
   });
 });
 
+test("a busy time that ends before it starts does not hide a real booking", () => {
+  const facts = {
+    now: tuesdayMorning,
+    busy: [
+      {
+        resourceId: "daylight-room",
+        start: "2026-11-21T15:00:00Z",
+        end: "2026-11-21T17:00:00Z",
+      },
+      {
+        resourceId: "daylight-room",
+        start: "2026-11-21T18:00:00Z",
+        end: "2026-11-21T14:00:00Z",
+      },
+    ],
+  };
+
+  const check = checkFor(facts, hireAt("2026-11-21T15:00:00Z", 2));
+
+  expect(check.available).toBe(false);
+  expect(check.reasons).toEqual([
+    {
+      code: "slot.busy",
+      path: "request.start",
+      message: "This time is already taken.",
+    },
+  ]);
+});
+
 test("rejects a start time with no time zone offset", () => {
   const facts = { now: tuesdayMorning, busy: [] };
   const request = hireAt("2026-11-21T10:00:00", 4);

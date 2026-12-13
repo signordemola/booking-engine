@@ -48,6 +48,22 @@ test.each([
   expect(isTimeZone(timeZone)).toBe(valid);
 });
 
+test("a fixed abbreviation or a raw offset is not a time zone", () => {
+  expect({
+    EST: isTimeZone("EST"),
+    MST: isTimeZone("MST"),
+    GMT: isTimeZone("GMT"),
+    "+05:00": isTimeZone("+05:00"),
+    "Etc/GMT+5": isTimeZone("Etc/GMT+5"),
+  }).toEqual({
+    EST: false,
+    MST: false,
+    GMT: false,
+    "+05:00": false,
+    "Etc/GMT+5": false,
+  });
+});
+
 test("an exact moment goes to a number and back", () => {
   const epochMs = toEpochMs("2026-11-21T10:00:00-05:00");
 
